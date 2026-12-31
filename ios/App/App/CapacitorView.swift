@@ -27,7 +27,6 @@ final class NounBowlViewController: CAPBridgeViewController {
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
 }
 
 public struct CapacitorView: UIViewControllerRepresentable {
