@@ -1,0 +1,19 @@
+<script>
+/* Only added to the copy that runs in the test simulator: plays through a turn by itself, then reports what worked. */
+(async () => {
+  const L = [], w = ms => new Promise(r => setTimeout(r, ms)), q = s => document.querySelector(s), say = t => L.push(t);
+  addEventListener('error', e => say('ERROR ' + e.message + ' @' + e.lineno)); addEventListener('unhandledrejection', e => say('REJECT ' + (e.reason && e.reason.message || e.reason)));
+  const tap = async (a, t = 1100) => { const b = q(`[data-a=${a}]`); if (!b) return say('MISSING ' + a + ' on ' + (q('h1') || {}).textContent); b.click(); await w(t); };
+  await w(5500); say('opening gone: ' + !q('#boot'));
+  await tap('modes', 1500); await tap('play', 700);
+  for (const n of ['Alex', 'Max', 'Jo', 'Sam']) { q('#player-in').value = n; await tap('addplayer', 250); }
+  await tap('fromplayers', 900); await tap('mix', 900); await tap('torules', 700); q('#source-house').click(); await w(500); await tap('fill', 2600); await tap('ready', 4200); await tap('begin', 3700);
+  say('noun: ' + (q('#noun') || {}).textContent); for (let i = 0; i < 4; i++) await tap('got', 750); say('points: ' + (q('#pts') || {}).textContent + ', clock: ' + (q('#tm') || {}).textContent);
+  await tap('pause', 600); await tap('sounds2', 1500); q('#dlg [data-a=shut]').click(); await w(600); await tap('pause', 400); await tap('stop', 1800);
+  const cs = getComputedStyle(document.documentElement), pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:env(safe-area-inset-bottom)'; document.body.append(pr); say('safe areas: top ' + pr.offsetHeight + ' bottom ' + pr.offsetWidth);
+  say('fonts: ' + document.fonts.check('20px "Bowlby One"') + ' ' + document.fonts.check('16px Rubik')); say('native: ' + !!(window.Capacitor && Capacitor.isNativePlatform()) + ', haptics: ' + !!(window.Capacitor && Capacitor.isPluginAvailable && Capacitor.isPluginAvailable('Haptics')));
+  for (const f of ['funk-groove', 'funk-tune', 'house-groove', 'house-tune', 'chill-groove', 'chill-tune']) try { const b = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(await (await fetch(`music/${f}.mp3`)).arrayBuffer()); say(f + ': ' + b.duration.toFixed(2) + 's ' + b.numberOfChannels + 'ch'); } catch (e) { say(f + ' FAILED ' + e); }
+  say('audio session: ' + (navigator.audioSession && navigator.audioSession.type)); say('share: ' + !!navigator.share + ', wake lock: ' + !!navigator.wakeLock); say(navigator.userAgent);
+  const b = document.createElement('pre'); b.style.cssText = 'position:fixed;inset:70px 0 auto;z-index:999;margin:0;padding:14px;background:#000d;color:#7f7;font:600 13px/1.5 ui-monospace,monospace;white-space:pre-wrap'; b.textContent = L.join('\n'); document.body.append(b);
+})();
+</script>

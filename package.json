@@ -1,0 +1,1 @@
+{"name":"nounbowl","version":"1.0.0","private":true,"description":"Noun Bowl for iPhone","scripts":{"sync":"cap sync ios","open":"cap open ios"},"dependencies":{"@capacitor/cli":"^9.2.1","@capacitor/core":"^9.2.1","@capacitor/haptics":"^9.0.0","@capacitor/ios":"^9.2.1"}}
