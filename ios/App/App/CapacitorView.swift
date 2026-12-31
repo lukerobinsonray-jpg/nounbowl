@@ -1,37 +1,36 @@
 import SwiftUI
 import Capacitor
 
-/// Keeps the launch picture up until the game has drawn its first frame, so there's never a blank screen.
+/// Tells the app when the game has drawn its first frame, so the launch picture can be lifted.
 final class NounBowlViewController: CAPBridgeViewController {
-    private var cover: UIImageView?
-    private var watcher: NSKeyValueObservation?
+    var onReady: () -> Void = {}
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        let picture = UIImageView(image: UIImage(named: "Splash"))
-        picture.contentMode = .scaleAspectFill
-        picture.frame = view.bounds
-        picture.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        view.addSubview(picture)
-        cover = picture
-        watcher = webView?.observe(\.isLoading, options: [.new]) { [weak self] web, _ in
-            if !web.isLoading { DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { self?.uncover() } }
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [weak self] in self?.uncover() }
+        check(triesLeft: 100)
     }
 
-    private func uncover() {
-        cover?.removeFromSuperview()
-        cover = nil
-        watcher = nil
+    private func check(triesLeft: Int) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { [weak self] in
+            guard let self else { return }
+            guard triesLeft > 0 else { return self.onReady() }
+            guard let web = self.webView else { return self.check(triesLeft: triesLeft - 1) }
+            web.evaluateJavaScript("window.nounBowlShown === true") { result, _ in
+                if (result as? Bool) == true { self.onReady() } else { self.check(triesLeft: triesLeft - 1) }
+            }
+        }
     }
 
     override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
 }
 
 public struct CapacitorView: UIViewControllerRepresentable {
+    var onReady: () -> Void = {}
+
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
-        NounBowlViewController()
+        let controller = NounBowlViewController()
+        controller.onReady = onReady
+        return controller
     }
 
     public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
