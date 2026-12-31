@@ -37,6 +37,9 @@ jobs:
           xcrun simctl io $UDID screenshot shots/report.png
           xcrun simctl terminate $UDID $APP; sleep 5; xcrun simctl io $UDID screenshot shots/homescreen.png
           rec again.mov; xcrun simctl launch $UDID $APP; sleep 9; stop; xcrun simctl terminate $UDID $APP; sleep 3
+          # same app with a plain yellow launch screen, to compare
+          cp -R build/Build/Products/Release-iphonesimulator/App.app Plain.app; plutil -remove UILaunchScreen.UIImageName Plain.app/Info.plist; plutil -replace CFBundleIdentifier -string com.lukerobinsonray.nounbowl.plain Plain.app/Info.plist
+          xcrun simctl install $UDID Plain.app; sleep 5; rec plain.mov; xcrun simctl launch $UDID $APP.plain; sleep 9; stop; xcrun simctl terminate $UDID $APP.plain; sleep 3
           rec safari.mov; xcrun simctl openurl $UDID https://lukerobinsonray-jpg.github.io/nounbowl/; sleep 16; stop
           cp out/info.txt shots/; ls -la shots
       - name: Save the pictures
