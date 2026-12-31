@@ -7,7 +7,7 @@ final class NounBowlViewController: CAPBridgeViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        check(triesLeft: 100)
+        check(triesLeft: 400)
     }
 
     private func check(triesLeft: Int) {
