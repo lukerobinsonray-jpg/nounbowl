@@ -67,7 +67,7 @@ h1:focus-visible{outline:0}
 </style>
 </head>
 <body>
-<style>#boot{position:fixed;inset:0;z-index:50;overflow:hidden;background:#ffc21a;--cloth:#d7263d;animation:bootoff .3s 7s forwards}
+<style>#boot{position:fixed;inset:0;z-index:50;overflow:hidden;background:#ffc21a;--cloth:#d7263d;animation:bootoff .3s 11s forwards}
 @keyframes bootoff{to{opacity:0;visibility:hidden}}
 #boot .bb{position:absolute;left:50%;top:50%;width:72vw;aspect-ratio:500/372;margin:calc(72vw*-.372) 0 0 -36vw;transform-origin:50% 90%}
 @media(min-width:620px){#boot .bb{width:420px;margin:-156px 0 0 -210px}}
@@ -1549,15 +1549,16 @@ hot?.ready ? hot.ready(boot) : boot(hot?.data);
 /* ───────── Opening: the bowl fills while the game loads, then hops onto the table and becomes the home screen ───────── */
 function opening() {
   const B = $('#boot'); if (!B) return Promise.resolve(); const bb = B.querySelector('.bb'), slips = [...B.querySelectorAll('.sl')].sort((a, b) => a.style.getPropertyValue('--i') - b.style.getPropertyValue('--i')), bar = B.querySelector('.bar i'), tip = B.querySelector('.bl span'), title = B.querySelector('.bt');
-  const t0 = performance.now(), MIN = calm.matches ? 250 : 1450, MAX = 4000; let done = 0, shown = 0, skip = false, over = false;
+  let clockMs = 0, last = 0; const t0 = performance.now(), MIN = calm.matches ? 250 : 1450, MAX = 4000; let done = 0, shown = 0, skip = false, over = false;
   const jobs = [[document.fonts?.ready || Promise.resolve(), 3], [loadMusic(), 4], [new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, {timeout: 900}) : setTimeout(r, 300)), 1], [navigator.serviceWorker?.controller ? navigator.serviceWorker.ready : Promise.resolve(), 2]], all = sum(jobs.map(j => j[1]));
   jobs.forEach(([p, w]) => Promise.resolve(p).catch(() => {}).then(() => done += w / all));
   B.addEventListener('pointerdown', () => skip = true);
   const tips = ['Cutting up paper', 'Folding the slips', 'Filling the bowl', 'Shaking it up'];
   // the title sits exactly where the home screen will draw it, so nothing jumps at the end
-  document.fonts?.ready.then(() => {
-    const h = $('.home h1'); if (!h || calm.matches) return; const r = h.getBoundingClientRect(), cs = getComputedStyle(h);
-    Object.assign(title.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', fontSize: cs.fontSize, lineHeight: cs.lineHeight});
+  const place = () => { const h = $('.home h1'); if (!h) return; const r = h.getBoundingClientRect(), cs = getComputedStyle(h); Object.assign(title.style, {left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', fontSize: cs.fontSize, lineHeight: cs.lineHeight}); };
+  const painted = new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  Promise.all([document.fonts?.ready, painted]).then(() => {
+    if (calm.matches) return; place();
     title.innerHTML = ['Noun', 'Bowl'].map(w => [...w].map(c => `<b>${c}</b>`).join('')).join('<br>');
     title.querySelectorAll('b').forEach((b, i) => b.animate([{transform: 'translateY(-90px) rotate(-30deg) scale(.3)', opacity: 0}, {transform: 'translateY(9px) rotate(5deg) scale(1.12)', opacity: 1, offset: .65}, {transform: 'none', opacity: 1}], {duration: 420, delay: 120 + i * 65, easing: 'ease-out', fill: 'both'}));
   });
@@ -1565,13 +1566,16 @@ function opening() {
   if (!calm.matches) bb.animate([{transform: 'none'}, {transform: 'scale(1.06,.92)'}, {transform: 'translateY(-16px) scale(.97,1.05)'}, {transform: 'none'}], {duration: 420, easing: 'ease-in-out'});
   return new Promise(end => {
     const tick = () => {
-      const t = performance.now() - t0, p = skip || t > MAX ? 1 : Math.min(t / MIN, done > .999 ? 1 : done * .92 + .06), n = Math.floor(p * slips.length);
+      // count only time the player could see: a slow start must not eat the opening
+      const now = performance.now(); clockMs += last ? Math.min(now - last, 40) : 0; last = now; place();
+      const t = now - t0, p = skip || t > MAX + 3000 || clockMs > MAX ? 1 : Math.min(clockMs / MIN, done > .999 ? 1 : done * .92 + .06), n = Math.floor(p * slips.length);
       bar.style.clipPath = `inset(0 ${(100 - p * 100).toFixed(1)}% 0 0 round 8px)`; const w = tips[Math.min(tips.length - 1, Math.floor(p * tips.length))]; if (tip.textContent !== w) tip.textContent = w;
       while (shown < n) { slips[shown++].classList.add('in'); if (!calm.matches && shown % 5 === 0) bb.animate([{transform: 'none'}, {transform: 'scale(1.025,.97)'}, {transform: 'none'}], {duration: 150, delay: 260}); }
       if (p < 1) return requestAnimationFrame(tick);
       if (over) return; over = true; setTimeout(finale, skip ? 0 : calm.matches ? 80 : 330);
     };
     const finale = () => {
+      place();
       const close = () => { B.remove(); end(); };
       const art = $('#poke svg'); if (calm.matches || !art) return close();
       const a = bb.getBoundingClientRect(), z = art.getBoundingClientRect(), k = Math.min(z.width / 500, z.height / 372) * 500 / a.width, ax = a.left + a.width / 2, ay = a.top + a.height / 2, zx = z.left + z.width / 2, zy = z.top + z.height / 2;
@@ -1585,9 +1589,10 @@ function opening() {
         pop('.home .corner', [{transform: 'translateY(-90px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 380, delay: 160, easing: 'cubic-bezier(.3,1.5,.6,1)'}); pop('.home .get', [{transform: 'translateY(-160%)'}, {transform: 'none'}], {duration: 420, delay: 260, easing: 'cubic-bezier(.3,1.4,.6,1)'}); burst($('#poke'), 12);
       };
     };
-    requestAnimationFrame(tick);
+    painted.then(tick);
   });
 }
+if (window.Capacitor) wakeAudio(); // the App Store version may play music from the first second
 /* after the opening: offer to install the first time someone opens the link in a browser */
 opening().then(() => { if (view === 'home' && !dlg.open && ios && !installed && !store.get('asked')) { store.set('asked', 1); setTimeout(() => { if (view === 'home' && !dlg.open) getSheet(); }, 700); } });
 /* once things are calm, save every song for offline */
