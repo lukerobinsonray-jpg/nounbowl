@@ -1,0 +1,13 @@
+name: Phone link tests
+on: {push: {branches: [room-tests]}}
+permissions: {contents: read}
+jobs:
+  probe:
+    strategy: {matrix: {os: [ubuntu-latest, macos-latest]}, fail-fast: false}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 24}
+      - run: node probe.mjs 60
