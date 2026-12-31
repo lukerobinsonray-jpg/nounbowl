@@ -23,7 +23,7 @@ jobs:
         run: |
           set -o pipefail
           python3 - <<'PY'
-          p='ios/App/App/public/index.html'; s=open(p,encoding='utf8').read(); i=s.rindex('</body>'); s=s[:i]+open('ci/diag.html',encoding='utf8').read()+s[i:]; s=s.replace('<head>','<head><script>window.__ctx=[];{const A=AudioContext;window.AudioContext=class extends A{constructor(...a){super(...a);__ctx.push(this)}}}</script>',1); open(p,'w',encoding='utf8').write(s)
+          p='ios/App/App/public/index.html'; s=open(p,encoding='utf8').read(); k=s.rindex('}\n</script>'); s=s[:k]+'window.__nb={open:openLink,code:()=>net.code,up:()=>net.link.up};\n'+s[k:]; i=s.rindex('</body>'); s=s[:i]+open('ci/diag.html',encoding='utf8').read()+s[i:]; s=s.replace('<head>','<head><script>window.__ctx=[];{const A=AudioContext;window.AudioContext=class extends A{constructor(...a){super(...a);__ctx.push(this)}}}</script>',1); open(p,'w',encoding='utf8').write(s)
           PY
           xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build ARCHS=arm64 build CODE_SIGNING_ALLOWED=NO 2>&1 | tee out/sim.log | tail -5
           UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];c=[(k,x['name'],x['udid']) for k in sorted(d) if 'iOS' in k for x in d[k] if 'iPhone' in x['name'] and 'Pro' in x['name']];print(c[-1][2]);print(c[-1],file=sys.stderr)")
@@ -33,7 +33,7 @@ jobs:
           mkdir -p shots; APP=com.lukerobinsonray.nounbowl
           rec() { xcrun simctl io $UDID recordVideo --codec h264 --force shots/$1 > rec.log 2>&1 & REC=$!; for i in $(seq 60); do grep -q "Recording started" rec.log && break; sleep 1; done; sleep 2; }
           stop() { kill -INT $REC; wait $REC || true; sleep 3; }
-          rec app.mov; xcrun simctl launch $UDID $APP; sleep 45; stop
+          rec app.mov; xcrun simctl launch $UDID $APP; sleep 80; stop
           xcrun simctl io $UDID screenshot shots/report.png
           xcrun simctl terminate $UDID $APP; sleep 5; xcrun simctl io $UDID screenshot shots/homescreen.png
           rec again.mov; xcrun simctl launch $UDID $APP; sleep 9; stop; xcrun simctl terminate $UDID $APP; sleep 3

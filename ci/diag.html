@@ -13,6 +13,13 @@
   const cs = getComputedStyle(document.documentElement), pr = document.createElement('i'); pr.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);width:env(safe-area-inset-bottom)'; document.body.append(pr); say('safe areas: top ' + pr.offsetHeight + ' bottom ' + pr.offsetWidth);
   say('fonts: ' + document.fonts.check('20px "Bowlby One"') + ' ' + document.fonts.check('16px Rubik')); say('native: ' + !!(window.Capacitor && Capacitor.isNativePlatform()) + ', haptics: ' + !!(window.Capacitor && Capacitor.isPluginAvailable && Capacitor.isPluginAvailable('Haptics')));
   for (const f of ['funk-groove', 'funk-tune', 'house-groove', 'house-tune', 'chill-groove', 'chill-tune']) try { const b = await new OfflineAudioContext(1, 1, 32000).decodeAudioData(await (await fetch(`music/${f}.mp3`)).arrayBuffer()); say(f + ': ' + b.duration.toFixed(2) + 's ' + b.numberOfChannels + 'ch'); } catch (e) { say(f + ' FAILED ' + e); }
+  // rooms: open one inside the app, then listen in from a second line and make sure messages really cross the internet
+  try {
+    await tap('commit', 1200); const h = q('[data-a=menu]'); if (h) { h.click(); await w(500); await tap('leave', 1600); } if (!q('.home')) { say('at ' + (q('h1') || {}).textContent); }
+    await tap('rooms', 700); q('#nn').value = 'Alex'; q('#nn').dispatchEvent(new Event('input', {bubbles: true})); const t0 = Date.now(); await tap('nhost', 300); for (let i = 0; i < 100 && !q('.lobby'); i++) await w(150);
+    say('room: ' + (q('.code') || {textContent: 'NOT OPENED ' + (q('.err') || {}).textContent}).textContent + ' in ' + (Date.now() - t0) + ' ms'); await w(2500); const T = window.__nb; say('relays connected: ' + T.up() + ' of 4');
+    const got = []; const L2 = T.open(T.code(), m => got.push(m.k), () => {}); for (let i = 0; i < 60 && !got.length; i++) { if (L2.up) L2.send({f: 'tester', k: 'q'}); await w(250); } await w(1200); say('second line heard: ' + [...new Set(got)].join()); L2.stop();
+  } catch (e) { say('ROOM FAILED ' + (e && e.message || e)); }
   say('audio session: ' + (navigator.audioSession && navigator.audioSession.type)); say('share: ' + !!navigator.share + ', wake lock: ' + !!navigator.wakeLock); say(navigator.userAgent);
   const b = document.createElement('pre'); b.style.cssText = 'position:fixed;inset:70px 0 auto;z-index:999;margin:0;padding:14px;background:#000d;color:#7f7;font:600 13px/1.5 ui-monospace,monospace;white-space:pre-wrap'; b.textContent = L.join('\n'); document.body.append(b);
 })();
