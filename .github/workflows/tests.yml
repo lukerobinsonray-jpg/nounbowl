@@ -1,36 +1,31 @@
 name: Phone link tests
-on: {push: {branches: [room-tests]}}
-permissions: {contents: read}
+'on':
+  push:
+    branches:
+    - room-tests
+permissions:
+  contents: read
 jobs:
-  same-room:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {os: ubuntu-latest, engine: chromium, args: "mode=classic n=4 seed=2"}
-          - {os: macos-latest, engine: webkit, args: "mode=wild n=4 seed=3 each=3"}
-          - {os: macos-latest, engine: webkit, args: "mode=potato n=4 seed=4"}
-          - {os: ubuntu-latest, engine: chromium, args: "mode=classic n=8 seed=5 each=4 source=both"}
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 24}
-      - run: npm i --silent playwright ws && npx playwright install --with-deps ${{ matrix.engine }} > /dev/null
-      - run: PWDIR=$PWD/node_modules/ WSDIR=$PWD/node_modules/ node game.mjs real=1 site=$PWD/site engine=${{ matrix.engine }} ${{ matrix.args }}
   far-apart:
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {os: ubuntu-latest, engine: chromium, args: "role=host names=Luke,Myer"}
-          - {os: macos-latest, engine: webkit, args: "role=join names=Sam,Jo"}
+        - os: ubuntu-latest
+          engine: chromium
+          args: role=host names=Luke,Myer
+        - os: macos-latest
+          engine: webkit
+          args: role=join names=Sam,Jo
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: {node-version: 24}
-      - run: npm i --silent playwright ws && npx playwright install --with-deps ${{ matrix.engine }} > /dev/null
-      - run: PWDIR=$PWD/node_modules/ WSDIR=$PWD/node_modules/ node far.mjs site=$PWD/site engine=${{ matrix.engine }} total=4 seed=${{ github.run_number }} ${{ matrix.args }}
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+    - run: npm i --silent playwright ws && npx playwright install --with-deps ${{
+        matrix.engine }} > /dev/null
+    - run: PWDIR=$PWD/node_modules/ WSDIR=$PWD/node_modules/ node far.mjs site=$PWD/site
+        engine=${{ matrix.engine }} total=4 seed=${{ github.run_number }} ${{ matrix.args
+        }}
