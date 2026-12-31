@@ -1,5 +1,5 @@
 // Keeps the whole game on the phone so it opens with no signal. The version changes whenever the game does.
-const CACHE = 'nounbowl-822735d056', MUSIC = 'nbmusic-6f048017'; // songs live apart, so an update to the game doesn't download them again
+const CACHE = 'nounbowl-cca5b70667', MUSIC = 'nbmusic-6f048017'; // songs live apart, so an update to the game doesn't download them again
 const FILES = ["./", "manifest.webmanifest", "privacy.html", "fonts/bowlby-one.woff2", "fonts/rubik.woff2", "fonts/rubik-ext.woff2", "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 const SONGS = ["music/funk-groove.mp3", "music/funk-tune.mp3", "music/house-groove.mp3", "music/house-tune.mp3", "music/chill-groove.mp3", "music/chill-tune.mp3"];
 const songs = list => caches.open(MUSIC).then(async c => { for (const f of list) if (!(await c.match(f))) await c.add(f).catch(() => {}); });
