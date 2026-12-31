@@ -1589,7 +1589,7 @@ function opening() {
         pop('.home .corner', [{transform: 'translateY(-90px)', opacity: 0}, {transform: 'none', opacity: 1}], {duration: 380, delay: 160, easing: 'cubic-bezier(.3,1.5,.6,1)'}); pop('.home .get', [{transform: 'translateY(-160%)'}, {transform: 'none'}], {duration: 420, delay: 260, easing: 'cubic-bezier(.3,1.4,.6,1)'}); burst($('#poke'), 12);
       };
     };
-    painted.then(tick);
+    painted.then(() => { window.nounBowlShown = true; tick(); }); // the iPhone app lifts its launch picture on this
   });
 }
 if (window.Capacitor) wakeAudio(); // the App Store version may play music from the first second
