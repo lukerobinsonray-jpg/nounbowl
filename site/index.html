@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Noun Bowl</title>
-<meta name="description" content="A pass-the-phone party game. Describe it, act it out, then give one word. Write your own nouns or use 210 built in.">
+<meta name="description" content="A party game for everyone's phones, or just one. Describe it, act it out, then give one word. Write your own nouns or use 210 built in.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffc21a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Noun Bowl">
 <meta property="og:title" content="Noun Bowl, the party game">
-<meta property="og:description" content="A pass-the-phone party game. Describe it, act it out, then give one word. Write your own nouns or use 210 built in.">
+<meta property="og:description" content="A party game for everyone's phones, or just one. Describe it, act it out, then give one word. Write your own nouns or use 210 built in.">
 <meta property="og:url" content="https://lukerobinsonray-jpg.github.io/nounbowl/">
 <meta property="og:image" content="https://lukerobinsonray-jpg.github.io/nounbowl/icons/share.png">
 <meta property="og:image:width" content="1200">
@@ -1701,7 +1701,7 @@ function hear(m) {
   else if (m.k === 'q') { p.away = false; if (net.regs.host) setTimeout(() => { if (net && Date.now() - net.fullAt > 700) sendAll(); }, hostPid() === PID ? 0 : 60 + Math.random() * 260); }
   else if (m.k === 's') {
     if (m.on) for (const q of m.on) if (!net.peers[q]) net.peers[q] = {at: Date.now() - 5000};
-    merge(m.r); if (m.full) { net.fullAt = Date.now(); if (m.d !== digest()) { const r = {}; for (const k in net.regs) if (!m.r[k] || newer(net.regs[k], m.r[k])) r[k] = net.regs[k]; if (Object.keys(r).length) tell('s', {r}); } net.gotAll?.(); }
+    merge(m.r); if (net && m.full) { net.fullAt = Date.now(); if (m.d !== digest()) { const r = {}; for (const k in net.regs) if (!m.r[k] || newer(net.regs[k], m.r[k])) r[k] = net.regs[k]; if (Object.keys(r).length) tell('s', {r}); } net.gotAll?.(); }
   }
   else if (m.k === 'p') { if (m.to === PID && net.synced) tell('o', {to: m.f, t0: m.t0, t1: net.now()}); }
   else if (m.k === 'o') { if (m.to === PID) clockSample(m); }
@@ -2003,7 +2003,7 @@ ${m.teams ? `<div class="teams">${cfg.teams.map((t, i) => `<div class="team" sty
 ${host ? `${m.teams && cfg.players.length > 3 ? '<button class="btn w s" data-a="mix" style="margin-top:14px">Shuffle teams</button>' : ''}<details class="paper house" id="house" ${rulesOpen ? 'open' : ''}><summary><b>Game settings</b><span id="rline">${line}</span></summary><div class="stack"><div><p class="lg">Game</p><div class="packs">${Object.keys(MODES).map(k => `<button class="chip${cfg.mode === k ? ' on' : ''}" data-a="nmode" data-m="${k}" aria-pressed="${cfg.mode === k}">${MODES[k].name}</button>`).join('')}</div><p class="hint" style="margin-top:10px">${m.room || m.how}</p></div>
 ${m.teams && (cfg.players.length > 5 || cfg.teams.length > 2) ? seg('nteams', 'Teams', [2, 3, 4].filter(x => x <= Math.max(2, cfg.players.length / 2) || x === cfg.teams.length).map(x => [x, x]), cfg.teams.length) : ''}${seg('source', 'Nouns come from', [['both', 'Us, topped up'], ['own', 'Only us'], ['house', 'Built in']], cfg.source)}${st.own ? stepper('each', 'Nouns each player writes', cfg.each, 1, 20, 1) : ''}${cfg.source !== 'own' ? stepper('size', st.own ? 'Fill the bowl up to' : 'Nouns in the bowl', Math.min(LIMIT.size()[1], Math.max(LIMIT.size()[0], cfg.size)), ...LIMIT.size(), 5) : ''}
 ${cfg.mode === 'potato' ? seg('lives', 'Lives each', [[1, '1'], [2, '2'], [3, '3']], cfg.lives) : seg('secs', 'Seconds per turn', [[30, '30'], [45, '45'], [60, '60'], [90, '90']], cfg.secs) + seg('skips', 'Skips per turn', [[0, 'None'], [1, '1'], [2, '2'], [-1, 'No limit']], cfg.skips)}</div></details>` : `<p class="rline">${line}</p>`}</div>
-<div class="dock"><div class="mid"><p id="est">${st.stop || (st.slow.length ? `Still writing: ${esc(joinNames(st.slow.slice(0, 4)))}${st.slow.length > 4 ? ' and more' : ''}` : estimate())}</p>${host ? st.swap ? '<button class="btn" data-a="nmode" data-m="coop">Switch to Beat the Bowl</button>' : `<button class="btn" data-a="nstart" ${st.stop ? 'disabled' : ''}>${st.slow.length && !st.stop ? 'Start anyway' : 'Start the game'}</button>` : `<div id="wslot" data-t="">${slot('')}</div>`}</div></div></section>`;
+<div class="dock"><div class="mid"><p id="est">${st.stop || (st.slow.length ? `Still writing: ${esc(joinNames(st.slow.length > 4 ? [...st.slow.slice(0, 3), `${st.slow.length - 3} more`] : st.slow))}` : estimate())}</p>${host ? st.swap ? '<button class="btn" data-a="nmode" data-m="coop">Switch to Beat the Bowl</button>' : `<button class="btn" data-a="nstart" ${st.stop ? 'disabled' : ''}>${st.slow.length && !st.stop ? 'Start anyway' : 'Start the game'}</button>` : `<div id="wslot" data-t="">${slot('')}</div>`}</div></div></section>`;
 };
 function roomEnd() { return net.mine() ? '<button class="btn w" data-a="nagain">Play again</button>' : waiting('to set up the next game'); }
 function roomMenu() {

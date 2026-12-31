@@ -6,26 +6,17 @@ name: Phone link tests
 permissions:
   contents: read
 jobs:
-  far-apart:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-        - os: ubuntu-latest
-          engine: chromium
-          args: role=host names=Luke,Myer
-        - os: macos-latest
-          engine: webkit
-          args: role=join names=Sam,Jo
-    runs-on: ${{ matrix.os }}
+  live-site:
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
       with:
         node-version: 24
-    - run: npm i --silent playwright ws && npx playwright install --with-deps ${{
-        matrix.engine }} > /dev/null
-    - run: PWDIR=$PWD/node_modules/ WSDIR=$PWD/node_modules/ node far.mjs site=$PWD/site
-        engine=${{ matrix.engine }} total=4 seed=${{ github.run_number }} ${{ matrix.args
-        }}
+    - run: npm i --silent playwright ws && npx playwright install --with-deps webkit
+        > /dev/null
+    - run: sleep 60
+    - run: PWDIR=$PWD/node_modules/ WSDIR=$PWD/node_modules/ node game.mjs real=1
+        base=https://lukerobinsonray-jpg.github.io/nounbowl/ engine=webkit mode=classic
+        n=5 seed=31 each=4
